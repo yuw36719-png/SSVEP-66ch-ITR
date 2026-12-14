@@ -1,94 +1,45 @@
 # 66 导联 SSVEP · 个体化目标选择与动态停止
 
-在 200 个候选目标中，为每位被试选出较容易区分的一组指令，再根据每次脑电信号决定何时输出。可选指令越多，每次选对能传递的信息越多，但也可能需要更长的判别窗。实验用信息传输率（ITR）衡量这两项选择的综合效果。
+**在 200 个候选指令中，每个人该保留哪些目标，脑电信号积累到什么时候可以做出选择？**
 
-**15 名被试的平均名义离线 ITR 为 579.55 bits/min**，平均准确率为 **96.88%**，平均判别窗为 **106.84 ms**。每折使用本人 3,400 个标记试次，实际选中 40–160 个目标。成绩只统计当折目标集合内的试次，不能直接当作固定 200 类准确率或在线输入速度。
+我们用校准数据为每个人挑选目标，融合闪烁区域和区内位置的解码分数，每隔 20 ms 判断是否继续等待。15 人离线回放中，平均准确率为 **96.88%**，平均判别窗为 **106.84 ms**，名义 ITR 为 **579.55 bits/min**。每人每折需 3,400 个标记试次，实际选中 40–160 个目标，平均 79.33 个。
 
-[下载轻量复现包](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/download/ssvep-itr579-lite-v1.0.0/SSVEP-579.55-Repro-Lite-v1.0.0.zip) · [版本与 SHA-256](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr579-lite-v1.0.0) · [成绩表](reference/summary.csv) · [原始数据](https://figshare.com/s/c962d29d7752e27176be)
+[完整 Benchmark](benchmark/README.md) · [复现实验](REPRODUCE.md) · [逐人成绩](benchmark/results/subjects.csv) · [配对统计](benchmark/results/paired.csv) · [原始数据](https://figshare.com/s/c962d29d7752e27176be)
 
-## 同一批预测，三种计时方式
+## 哪种方案更快，取决于每次选择占用的时间
 
-| 每次选择计入的时间 | 15 人平均离线 ITR |
-|---|---:|
-| 500 ms 提示与移视 + 该被试的平均判别窗 | **579.55 bits/min** |
-| 500 ms 提示与移视 + 140 ms 视觉延迟 + 平均判别窗 | 470.71 bits/min |
-| 按采集时的固定 1 秒周期 | 351.39 bits/min |
+三种方案均用 66 导联、17 块个人校准和相同的动态停止规则。所有指标先按人计算，再对 15 人等权平均。后三列单位均为 bits/min。
 
-程序读取判别窗前的 35 个采样点（250 Hz 下为 140 ms）。第一行只计名义判别窗与移视时间。三个值均由历史数据离线回放得到，没有测量在线端到端耗时。ITR 按每名被试实际面对的目标数、错误率和停窗单独计算，再对 15 人等权平均。计算细节见 [`measure()` 和 `summarize()`](reproduce.py)。
+| 参与选择的目标 | 准确率 | 平均判别窗 | 500 ms 移视 + 判别窗 | 再计 140 ms 延迟 | 固定 1 秒周期 |
+|---|---:|---:|---:|---:|---:|
+| 个体化 40–160 个 | 96.88% | 106.84 ms | **579.55** | **470.71** | 351.39 |
+| 每区上、下两个，共 80 个 | 96.06% | 124.78 ms | 563.15 | 459.44 | 350.24 |
+| 完整 200 个 | 87.83% | 279.36 ms | 484.63 | 409.32 | **371.66** |
 
-## 实验如何划分
+当提前停止能让下一次选择提前开始时，个体化方案的名义 ITR 最高。如果采集周期固定为 1 秒，提前停止节省的时间无法用于下一次选择，完整 200 目标的估算值更高。三列都由历史数据离线计算，线上输入速度仍待测量。
 
-1. **留出测试块。** Ming 等人的离线记录包含每人 18 块、每块 200 个目标。每次完整留出 1 块，其余 17 块用于个人校准。15 人共 270 折。
-2. **选择目标和停止策略。** 在其余 17 块内，用 12 块拟合、5 块校准。确定策略后，用全部 17 块拟合外层模型。各折平均选中 79.33 个目标，具体编号见 [逐折目标清单](reference/historical_menus.json)。
-3. **逐试次决定何时输出。** 从 20 ms 起，每 20 ms 检查一次，最晚在 500 ms 输出。留出块里只有入选目标参与计分。共答对 **20,761 / 21,420** 次。将全部试次合并会让目标较多的被试权重更高，首页的 96.88% 使用每人等权平均。
+## 分开看三项贡献
 
-本版本由 [`run.py`](run.py) 固定运行 `fine_fused`。[`protocol.json`](protocol.json) 中的 `primary` 保留了早期对照实验的说明。实际回放使用 [`replay()`](reproduce.py) 中的局部分数系数 0.22、位置重排系数 0.8 和停止阈值 0.05。
+- **动态停止。** 在完全相同的 21,420 个入选试次上，固定 100 ms 的准确率为 88.00%，名义 ITR 为 497.30 bits/min。动态停止平均多用 6.84 ms，名义 ITR 平均提高 **82.26 bits/min**，15 人均有提高。
+- **目标选择。** 每折保留相同数量的目标，换成预定的目标顺序，名义 ITR 为 568.69 bits/min。个体化选择平均提高 **10.86 bits/min**，15 人中 14 人提高。两种菜单包含的指令不同。
+- **位置重排。** 关闭这一步时，准确率略高，为 97.25%，平均判别窗也更长，为 114.01 ms。开启后，名义 ITR 提高 **2.82 bits/min**。这项收益来自更早做出选择。
+
+![六项按被试配对的名义 ITR 差值、95% 区间及 Holm 校正 p 值](benchmark/results/contrasts.png)
+
+这些对照在同一批历史数据上补做。校正覆盖[本轮事先列明的六项比较](benchmark/PLAN.md)，不覆盖过去的模型探索。个体化方案每折只对入选指令计分，96.88% 不能解释为固定 200 类准确率。
 
 ## 开始复现
 
-克隆仓库后进入根目录，或解压轻量包后进入 `personalized-itr579`。两种方式都在能看到 `run.py` 的目录执行命令。轻量包不含原始 EEG，首次完整运行会下载约 2.92 GB。请为数据和中间结果预留至少 12 GB，Python 环境与 CUDA 依赖另计。
+使用 64 位 Python 3.11 的独立环境，在项目根目录执行。前两条命令下载代码，最后一条命令直接核验归档结果，无需下载 EEG。
 
 ```sh
 git clone https://github.com/yuw36719-png/SSVEP-66ch-ITR.git
 cd SSVEP-66ch-ITR
+python -m pip install -r requirements.txt
+python benchmark/analyze.py
 ```
 
-### Windows CPU · 64 位 Python 3.11
-
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -Bu run.py --device cpu --workers 2
-```
-
-### Linux CPU · Python 3.11
-
-```bash
-python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -Bu run.py --device cpu --workers 2
-```
-
-### DGX Spark · CUDA
-
-原版复现环境为 NVIDIA GB10、Python 3.12 和 PyTorch 2.11.0+cu130。需要兼容的 NVIDIA 驱动。
-
-```bash
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dgx.txt
-.venv/bin/python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu130
-.venv/bin/python -Bu run.py --device cuda --workers 3
-```
-
-### 只复核归档成绩
-
-安装 CPU 依赖后，也可以先用该环境的 Python 运行以下代码。它直接从 [逐试次预测](reference/decisions.csv.gz) 重算成绩，不下载 EEG，也不重训模型。
-
-```python
-from pathlib import Path
-import pandas as pd
-from reproduce import summarize
-
-out = Path("work/archive-check")
-out.mkdir(parents=True, exist_ok=True)
-print(summarize(pd.read_csv("reference/decisions.csv.gz"), out))
-```
-
-### 数据、断点续跑与验收
-
-[下载器](fetch_data.py) 先核验作者 ZIP 的 SHA-256，再提取 15 份离线 MAT 文件并核对[逐文件指纹](reference/mat_sha256.json)。[训练程序](raw_eeg.py) 重新拟合 25 个时间窗的全局与局部解码器。归档目标清单和预测只在完整回放结束后参与验收。
-
-| 需要做什么 | 在 `run.py` 命令中使用 |
-|---|---|
-| 只下载并核验 | `--fetch-only` |
-| 使用已下载的作者压缩包 | `--archive "路径/code&data.zip"` |
-| 使用已有的 `S1.mat` 至 `S15.mat` | `--data-dir "路径/code&data/data/offline"` |
-| 指定数据与计算目录 | `--work-dir "路径"`，默认为 `work` |
-| 减少校准阶段的内存占用 | `--workers 1` |
-
-中断后重新执行同一条命令即可复用已完成的下载分块和各被试的窗口分数。更换源码或数值环境时请使用新工作目录。运行时请保留 Python 的断言检查，避免使用 `-O`。
-
-完整重训后，查看 `work/<cpu或cuda>/results/verification.json`。程序输出 `PASS` 表示 15 人、270 折、21,420 次预测和 20,761 次命中符合基准，目标清单、试次键、预测与停窗均无差异，且名义 ITR 与归档值 579.5541368 bits/min 相差小于 10⁻⁷。退出码 2 表示重算完成但存在差异。不同数值库或设备可能影响临界试次，可对照同目录下的 `subjects.csv`、`folds.csv` 和 `trials.csv.gz` 定位。
+从原始 EEG 重训、重建全部对照、查看划分及随机种子，请读[复现说明](REPRODUCE.md)。[原版轻量包](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr579-lite-v1.0.0) 保留首次发布的主实验，新增的 Benchmark 和检查脚本在当前 `main` 分支。
 
 ## 来源与许可
 

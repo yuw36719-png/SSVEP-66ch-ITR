@@ -1,0 +1,7 @@
+contrast,unit,subjects,mean,ci95_low,ci95_high,positive,negative,tied,p_exact,p_holm
+personal_dynamic_minus_personal_100,bits_per_min,15,82.25647803,71.10668656,93.40626950,15,0,0,0.00006104,0.00036621
+personal_dynamic_minus_fixed80_dynamic,bits_per_min,15,16.40774683,2.56007651,30.25541715,9,6,0,0.02404785,0.02404785
+personal_dynamic_minus_all200_dynamic,bits_per_min,15,94.92432675,67.28987249,122.55878100,15,0,0,0.00006104,0.00036621
+personal_dynamic_minus_matched_n_dynamic,bits_per_min,15,10.86270419,6.13304945,15.59235893,14,1,0,0.00036621,0.00109863
+personal_dynamic_minus_no_rerank_dynamic,bits_per_min,15,2.82082286,0.83599142,4.80565429,11,4,0,0.00665283,0.01330566
+personal_dynamic_minus_global_dynamic,bits_per_min,15,6.08640918,3.79527716,8.37754120,15,0,0,0.00006104,0.00036621

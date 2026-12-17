@@ -1,0 +1,69 @@
+{
+  "aggregate": "mean of subject ITR",
+  "baseline": "ext",
+  "calibration": 17,
+  "channels": 66,
+  "coefficients": {
+    "memory": 0.15,
+    "panel": 0.12,
+    "reserve": 0.1,
+    "rising": 0.5,
+    "use": 0.5
+  },
+  "created": "2026-12-15T09:56:47.105244+08:00",
+  "cut": -0.1,
+  "dev": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "dev_hits": 16450,
+  "dev_itr": 608.9171511874555,
+  "dev_ms": 152.85666666666665,
+  "diagnostics": [
+    "ext_labels_at_new",
+    "new_labels_at_ext"
+  ],
+  "folds": 18,
+  "history": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "method": "policy600.forward defaults + policy600.stop",
+  "others": [
+    "pool_ext",
+    "direct"
+  ],
+  "overhead_ms": 500,
+  "prefix_ms": 140,
+  "primary": "dual",
+  "protocol": "PLAN.md. Historical and full: mean ITR up, hits nondecreasing, earlier. Report >600 separately. All comparisons vs ext, no further selection.",
+  "serial_ms": 640,
+  "source": "dev/dualrep.csv all q=-0.10 w=0.12",
+  "step_ms": 20,
+  "targets": 200,
+  "time_matched": {
+    "ext_equal": {
+      "cut": 0.8611948181833213,
+      "dev_ms": 152.85666666666665
+    },
+    "flat_equal": {
+      "cut": -0.38571666749589895,
+      "dev_ms": 152.85666666666665
+    },
+    "no_panel_equal": {
+      "cut": -0.09945303161043739,
+      "dev_ms": 152.85666666666665
+    }
+  }
+}

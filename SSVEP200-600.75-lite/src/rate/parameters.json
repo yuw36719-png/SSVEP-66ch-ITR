@@ -1,0 +1,12 @@
+{
+  "mode": "pair_product",
+  "old": 0.25,
+  "stat": 0.15,
+  "response": 0.0,
+  "quality": "dp_0.011",
+  "duration": 0.5,
+  "weight": 0.5,
+  "severity": "axis",
+  "threshold": 0.25,
+  "rate": "standard"
+}

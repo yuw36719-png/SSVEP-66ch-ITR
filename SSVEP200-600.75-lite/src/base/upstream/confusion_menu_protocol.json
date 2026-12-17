@@ -1,0 +1,24 @@
+{
+  "question": "Can short-prefix position confusions measured on calibration trials select a better personal command menu than the 579.55 package, at the same 3400 labeled trial budget and identical EEG decoder?",
+  "primary": "S1-S5 development LOBO. Compare to fine_fused at its own frozen menu and at q=.05. Retain at most one global menu policy chosen using only development participants; show fixed N=80 as ablation and q=.065 separately. Changing menus changes the task; report the overlapping trials and explicit command count distribution. Never describe a menu change as an equal-command-set classifier gain.",
+  "folds": "Split 18 blocks as in GitHub: 12 inner EEG training blocks, the six remaining assigned to one group, b held out for outer evaluation, five peers used for personalized calibration. For each internal choice evaluate peer j using menus, spatial correction and stopping weights estimated with the four remaining peers, excluding both b and j; no use of outer scores for menu construction. Pick a menu size by held-peer evaluation and build final menu from five peers and training-only 17-block template geometry. The outer model and risk/position regressions are those frozen by the baseline.",
+  "spatial_cost": "At 40/80/120/160 ms compute soft pair errors from global/local scores for each true calibration class, symmetrize, shrink within-patch estimates toward pooled position-pair cost, and add weighted training-template geometry. Enumerate all 31 nonempty position subsets in each flicker. Use dynamic programming to minimize within-flicker pair cost plus an additive estimate of cross-flicker interference, with exactly N outputs and at least one per flicker. This is exact for the additive surrogate only. The 40x5 arrangement is unchanged.",
+  "sizes": [
+    40,
+    48,
+    56,
+    64,
+    72,
+    80,
+    88,
+    96,
+    104,
+    112,
+    120,
+    136,
+    160,
+    200
+  ],
+  "criteria": "Compute utility at each N on the five held calibration peers. Estimate probability as 50% empirical correctness and 50% predicted probability of correctness at the chosen stop. Use a conservative half-standard-error penalty on the mean per-block nominal ITR. At deploy use the original release risk and within-patch ranker on the contracted menu. As ablations report prior-only menus and same-size alternative across development; keep selection and pipeline hashing separate from historical assessment.",
+  "independence": "Develop after scoring earlier families on S1-S5, before inspecting historical candidate outcomes. Original pretrained per-fold score caches can be reproduced independently from the GitHub release. All menu membership lists and the individual selection recipes must be frozen before historical candidate predictions are loaded. Seed 20261210."
+}

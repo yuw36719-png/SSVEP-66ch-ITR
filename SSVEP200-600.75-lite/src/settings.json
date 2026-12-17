@@ -1,0 +1,40 @@
+{
+  "weights": {
+    "admission": 0.85,
+    "advise": 1.0,
+    "after": 0.2,
+    "analog": 0.2,
+    "dyn": 1.0,
+    "protection": 0.0,
+    "rate": 0.2,
+    "ref": 1.0,
+    "rel": 0.2,
+    "risk": 0.4,
+    "role": -0.24,
+    "timing": -0.15
+  },
+  "cut": -0.315,
+  "channels": 66,
+  "targets": 200,
+  "calibration": 17,
+  "trials": 54000,
+  "dev": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "historical": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

@@ -11,7 +11,7 @@
 
 两行使用同一组预测。第二行把判别窗之前读取的 140 ms 也计入周期。两种估算都假设提前停止即可节省时间，均未计入计算、显示和通信开销。**尚无在线拼写实测。**
 
-[**下载 600.75 复现包**](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/download/ssvep-itr600-lite-v1.0.0/SSVEP200-600.75-lite.zip) · [发布说明与校验值](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr600-lite-v1.0.0) · [579.55 个体化目标版本](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr579-lite-v1.0.0) · [原始数据](https://figshare.com/s/c962d29d7752e27176be)
+[**浏览 600.75 源码**](SSVEP200-600.75-lite/) · [复现指南](SSVEP200-600.75-lite/README.md) · [下载 ZIP](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/download/ssvep-itr600-lite-v1.0.0/SSVEP200-600.75-lite.zip) · [发布说明与校验值](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr600-lite-v1.0.0) · [579.55 个体化目标版本](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr579-lite-v1.0.0) · [原始数据](https://figshare.com/s/c962d29d7752e27176be)
 
 ## 固定 200 目标时，何时值得多看 20 ms？
 
@@ -42,17 +42,23 @@ S1–S5 参与方法开发，S6–S15 的记录也曾用于此前研究。这些
 
 ## 复算 600.75
 
-从上方下载 **`SSVEP200-600.75-lite.zip`**，在 ZIP 所在目录使用 Python 3.11 或更高版本运行。只需标准库。
+[运行入口](SSVEP200-600.75-lite/run.py) · [训练与推理源码](SSVEP200-600.75-lite/src/) · [判停规则](SSVEP200-600.75-lite/src/final/policy17.py) · [固定参数](SSVEP200-600.75-lite/src/settings.json) · [ITR 计算](SSVEP200-600.75-lite/metrics.py)
+
+使用 Python 3.11 或更高版本。以下命令会克隆仓库并复算结果。已有最新 `main` 分支时，在仓库根目录进入 `SSVEP200-600.75-lite/`，再运行最后一行。
 
 ```sh
-python -m zipfile -e SSVEP200-600.75-lite.zip .
-cd SSVEP200-600.75-lite
+git clone https://github.com/yuw36719-png/SSVEP-66ch-ITR.git
+cd SSVEP-66ch-ITR/SSVEP200-600.75-lite
 python run.py verify
 ```
 
-`check/summary.csv` 给出分组结果，`check/comparison.csv` 给出逐人差值，`check/trials.csv` 列出全部预测和停止时刻。`verify` 只复算随包保存的决策。从原始 EEG 重训需要 Linux、NVIDIA CUDA 和 15 份 MAT 文件，步骤与验证范围见 ZIP 内的 `README.md`。
+[600.75 目录](SSVEP200-600.75-lite/) 包含原始发布包的全部文件。也可以直接下载 [ZIP](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/download/ssvep-itr600-lite-v1.0.0/SSVEP200-600.75-lite.zip)，解压后进入 `SSVEP200-600.75-lite/` 运行 `python run.py verify`。
 
-> **请区分两个入口。** 600.75 的训练代码和决策记录在 [Release 附件](https://github.com/yuw36719-png/SSVEP-66ch-ITR/releases/tag/ssvep-itr600-lite-v1.0.0) 中。仓库根目录的 `run.py`、`benchmark/` 及 GitHub 自动生成的 Source code 归档对应下方的 579.55 研究。
+**预期结果**为 49,242 / 54,000 次正确、91.1889% 准确率和 600.754866 bits/min 名义 ITR。`verify` 使用 Python 标准库复算已保存的逐试次决策，无需原始 EEG 或 GPU。运行后查看 `check/summary.csv`（分组统计）、`check/comparison.csv`（逐人差值）及 `check/trials.csv`（逐次预测和停止时刻）。
+
+从原始 EEG 开始，请按[复现指南](SSVEP200-600.75-lite/README.md#install)准备 Linux、NVIDIA CUDA 和 15 份 MAT 文件，再按[训练说明](SSVEP200-600.75-lite/README.md#train)运行 `python run.py train --strict`。打包时的测试范围见[验证记录](SSVEP200-600.75-lite/README.md#scope)。
+
+> **两个版本各有一个运行入口。** 固定 200 目标的 600.75 使用 [`SSVEP200-600.75-lite/run.py`](SSVEP200-600.75-lite/run.py)。个体化菜单的 579.55 继续使用[根目录 `run.py`](run.py) 和 [`benchmark/`](benchmark/)。首次发布 600.75 时的 GitHub 自动源码归档早于本次源码入库，请使用当前 `main` 分支或上方的专用 ZIP。
 
 ---
 

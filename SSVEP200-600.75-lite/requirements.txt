@@ -1,0 +1,5 @@
+# Python 3.12. Install the matching CUDA build of PyTorch separately (tested 2.11.0+cu130).
+numpy==2.2.6
+scipy==1.15.3
+pandas==3.1.1
+h5py==3.16.0
